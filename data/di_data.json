@@ -1,0 +1,258 @@
+{
+ "stats": {
+  "n_papers": 1259,
+  "n_authorship_slots": 4841,
+  "n_unique_authors": 4102,
+  "avg_authors_per_paper": 3.85,
+  "gender_unique": {
+   "Female": 776,
+   "Male": 2420,
+   "Unknown": 906
+  },
+  "gender_instances": {
+   "Unknown": 1083,
+   "Male": 2839,
+   "Female": 911
+  },
+  "n_corresponding": 1261,
+  "gender_corresponding": {
+   "Unknown": 268,
+   "Male": 746,
+   "Female": 241
+  },
+  "gender_first_author": {
+   "Unknown": 263,
+   "Male": 746,
+   "Female": 244
+  },
+  "top_countries": [
+   [
+    "United States",
+    532
+   ],
+   [
+    "Malaysia",
+    310
+   ],
+   [
+    "Singapore",
+    286
+   ],
+   [
+    "Italy",
+    280
+   ],
+   [
+    "China",
+    247
+   ],
+   [
+    "France",
+    229
+   ],
+   [
+    "India",
+    229
+   ],
+   [
+    "Germany",
+    116
+   ],
+   [
+    "Saudi Arabia",
+    113
+   ],
+   [
+    "Hong Kong",
+    99
+   ],
+   [
+    "Japan",
+    89
+   ],
+   [
+    "Egypt",
+    83
+   ],
+   [
+    "Poland",
+    73
+   ],
+   [
+    "United Kingdom",
+    73
+   ],
+   [
+    "Colombia",
+    70
+   ]
+  ],
+  "top_affiliations": [
+   {
+    "name": "Shanghai Jiao Tong University",
+    "count": 47,
+    "female": 9,
+    "male": 28,
+    "unknown": 10
+   },
+   {
+    "name": "Beihang University",
+    "count": 40,
+    "female": 5,
+    "male": 16,
+    "unknown": 19
+   },
+   {
+    "name": "Zhejiang University",
+    "count": 38,
+    "female": 4,
+    "male": 20,
+    "unknown": 14
+   },
+   {
+    "name": "Tsinghua University",
+    "count": 34,
+    "female": 2,
+    "male": 22,
+    "unknown": 10
+   },
+   {
+    "name": "Paderborn University",
+    "count": 34,
+    "female": 3,
+    "male": 21,
+    "unknown": 10
+   },
+   {
+    "name": "East China Normal University",
+    "count": 32,
+    "female": 8,
+    "male": 12,
+    "unknown": 12
+   },
+   {
+    "name": "Sichuan University",
+    "count": 32,
+    "female": 17,
+    "male": 1,
+    "unknown": 14
+   },
+   {
+    "name": "Nanjing University",
+    "count": 31,
+    "female": 4,
+    "male": 15,
+    "unknown": 12
+   },
+   {
+    "name": "Shandong University",
+    "count": 31,
+    "female": 4,
+    "male": 15,
+    "unknown": 12
+   },
+   {
+    "name": "University of Technology Sydney",
+    "count": 31,
+    "female": 7,
+    "male": 17,
+    "unknown": 7
+   },
+   {
+    "name": "Peking University",
+    "count": 30,
+    "female": 6,
+    "male": 8,
+    "unknown": 16
+   },
+   {
+    "name": "Deakin University",
+    "count": 30,
+    "female": 3,
+    "male": 22,
+    "unknown": 5
+   },
+   {
+    "name": "Institute of Information Engineering, Chinese Academy of Sciences",
+    "count": 28,
+    "female": 3,
+    "male": 15,
+    "unknown": 10
+   },
+   {
+    "name": "University of Naples Federico II",
+    "count": 28,
+    "female": 4,
+    "male": 24,
+    "unknown": 0
+   },
+   {
+    "name": "University of Electronic Science and Technology of China",
+    "count": 27,
+    "female": 5,
+    "male": 10,
+    "unknown": 12
+   },
+   {
+    "name": "University of Science and Technology of China",
+    "count": 27,
+    "female": 5,
+    "male": 10,
+    "unknown": 12
+   },
+   {
+    "name": "Tongji University",
+    "count": 26,
+    "female": 6,
+    "male": 13,
+    "unknown": 7
+   },
+   {
+    "name": "Fudan University",
+    "count": 26,
+    "female": 9,
+    "male": 9,
+    "unknown": 8
+   },
+   {
+    "name": "Universidade Federal de Minas Gerais",
+    "count": 25,
+    "female": 4,
+    "male": 21,
+    "unknown": 0
+   },
+   {
+    "name": "Sun Yat-sen University",
+    "count": 24,
+    "female": 6,
+    "male": 11,
+    "unknown": 7
+   }
+  ],
+  "gender_by_teamsize": {
+   "2-3": {
+    "Unknown": 253,
+    "Male": 855,
+    "Female": 279
+   },
+   "1 (solo)": {
+    "Male": 69,
+    "Female": 17,
+    "Unknown": 12
+   },
+   "7+": {
+    "Unknown": 333,
+    "Male": 564,
+    "Female": 204
+   },
+   "4-6": {
+    "Female": 411,
+    "Unknown": 485,
+    "Male": 1351
+   }
+  },
+  "papers_with_female": 650,
+  "papers_all_male": 341
+ },
+ "generated_from": "ECML PKDD 2026 Research Track author list (Papers_3.xls)"
+}

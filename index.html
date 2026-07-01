@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ECML PKDD 2026 · Diversity &amp; Inclusion Dashboard</title>
+<script src="assets/chart.umd.js"></script>
+<style>
+  :root{
+    --ink:#1c2230;          /* near-black slate */
+    --ink-soft:#4a5262;
+    --muted:#8a91a0;
+    --line:#e6e3dc;
+    --paper:#faf8f4;        /* warm academic paper */
+    --card:#ffffff;
+    --accent:#7b2d43;       /* deep bordeaux (academic) */
+    --female:#b5556d;       /* muted rose  */
+    --male:#3f6f97;         /* slate blue  */
+    --unknown:#c3bdb2;      /* warm grey   */
+    --female-soft:#efd9e0;
+    --male-soft:#d8e3ee;
+    --shadow:0 1px 2px rgba(28,34,48,.04),0 8px 24px rgba(28,34,48,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    -webkit-font-smoothing:antialiased;line-height:1.55;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  .sans{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+
+  /* ---------- header ---------- */
+  header.masthead{
+    background:linear-gradient(180deg,#1c2230 0%,#232b3d 100%);
+    color:#f3f0ea;border-bottom:4px solid var(--accent);
+  }
+  .masthead .wrap{padding-top:46px;padding-bottom:40px}
+  .eyebrow{
+    font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;letter-spacing:.28em;
+    text-transform:uppercase;color:#c8a2ad;margin:0 0 14px;font-weight:600;
+  }
+  h1{font-size:clamp(28px,4vw,44px);line-height:1.12;margin:0 0 14px;font-weight:600;letter-spacing:-.01em}
+  .lede{font-size:18px;max-width:52ch;color:#cfd3db;margin:0}
+  .meta-row{
+    margin-top:26px;display:flex;flex-wrap:wrap;gap:22px;font-family:ui-sans-serif,system-ui,sans-serif;
+    font-size:13px;color:#9aa1b1;border-top:1px solid rgba(255,255,255,.12);padding-top:18px;
+  }
+  .meta-row b{color:#e7e3dc;font-weight:600}
+
+  /* ---------- sections ---------- */
+  section{padding:52px 0}
+  .section-head{max-width:60ch;margin-bottom:28px}
+  .kicker{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+  h2{font-size:26px;margin:0 0 8px;font-weight:600;letter-spacing:-.01em}
+  .section-head p{margin:0;color:var(--ink-soft);font-size:16px}
+
+  /* ---------- KPI ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 18px;box-shadow:var(--shadow)}
+  .kpi .num{font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1}
+  .kpi .lab{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.35}
+  .kpi .sub{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;color:var(--accent);margin-top:6px;font-weight:600}
+
+  /* ---------- cards / grid ---------- */
+  .grid{display:grid;gap:22px}
+  .g-2{grid-template-columns:1fr 1fr}
+  .g-12-5-7{grid-template-columns:5fr 7fr}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 24px 20px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 4px;font-size:18px;font-weight:600}
+  .card .hint{font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;color:var(--muted);margin:0 0 18px}
+  .chart-box{position:relative;width:100%}
+  .h260{height:260px}.h300{height:300px}.h340{height:340px}.h420{height:420px}
+
+  /* donut center label */
+  .donut-wrap{position:relative}
+  .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+  .donut-center .big{font-size:40px;font-weight:600;line-height:1;color:var(--female)}
+  .donut-center .cap{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;color:var(--muted);letter-spacing:.04em;margin-top:6px;text-align:center}
+
+  /* legend + stat list */
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;color:var(--ink-soft)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+  .statlist{list-style:none;margin:0;padding:0;font-family:ui-sans-serif,system-ui,sans-serif}
+  .statlist li{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+  .statlist li:last-child{border-bottom:none}
+  .statlist .k{color:var(--ink-soft);font-size:14px}
+  .statlist .v{font-family:"Iowan Old Style",Georgia,serif;font-size:22px;font-weight:600}
+  .statlist .v small{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
+
+  /* insight callout */
+  .callout{background:linear-gradient(180deg,#fbf4f6,#fff);border:1px solid var(--female-soft);
+    border-left:4px solid var(--female);border-radius:12px;padding:18px 20px;margin-top:22px;
+    font-size:15.5px;color:#5c3644}
+  .callout b{color:var(--accent)}
+
+  /* methodology */
+  .method{background:#20283a;color:#d6dae4;border-radius:16px;padding:34px 34px}
+  .method h2{color:#fff}
+  .method .kicker{color:#c8a2ad}
+  .method ul{margin:14px 0 0;padding-left:20px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:14.5px;color:#bcc2ce}
+  .method li{margin:9px 0}
+  .method a{color:#e0b3c0}
+  .method .cols{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+
+  footer{padding:40px 0 60px;color:var(--muted);font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;text-align:center}
+  .badge{display:inline-block;font-family:ui-sans-serif,system-ui,sans-serif;font-size:11px;font-weight:600;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--accent);background:#f4e9ec;border:1px solid var(--female-soft);border-radius:999px;padding:4px 11px}
+
+  @media(max-width:900px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .g-2,.g-12-5-7,.method .cols{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">ECML PKDD 2026 · Naples, Italy</p>
+    <h1>Diversity &amp; Inclusion Dashboard</h1>
+    <p class="lede">A gender characterization of the conference authorship — measuring the representation of women across papers, roles, teams and institutions.</p>
+    <div class="meta-row">
+      <div>Scope&nbsp; <b>Research Track author list</b></div>
+      <div>Records&nbsp; <b id="m-papers">—</b> papers</div>
+      <div>People&nbsp; <b id="m-authors">—</b> unique authors</div>
+      <div>Prepared&nbsp; <b>July 2026</b></div>
+    </div>
+  </div>
+</header>
+
+<!-- KPIs -->
+<section id="overview">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">At a glance</p>
+      <h2>The authorship in numbers</h2>
+      <p>Headline indicators derived from the full list of submitted-paper author records.</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</section>
+
+<!-- Gender split + role comparison -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="grid g-12-5-7">
+      <div class="card">
+        <h3>Overall gender balance</h3>
+        <p class="hint">Unique authors, by name-inferred gender</p>
+        <div class="donut-wrap">
+          <div class="chart-box h300"><canvas id="donut"></canvas></div>
+          <div class="donut-center">
+            <div class="big" id="donut-big">—</div>
+            <div class="cap">women, among authors<br>whose gender could be inferred</div>
+          </div>
+        </div>
+        <div class="legend" id="donut-legend"></div>
+      </div>
+
+      <div class="card">
+        <h3>Does representation change with seniority?</h3>
+        <p class="hint">Share of women at increasing levels of visibility &amp; responsibility — of authors whose gender could be inferred</p>
+        <div class="chart-box h340"><canvas id="roles"></canvas></div>
+        <div class="callout" id="roles-callout">—</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Team size + coverage -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="grid g-2">
+      <div class="card">
+        <h3>Gender composition by team size</h3>
+        <p class="hint">Author appearances grouped by the number of co-authors on a paper</p>
+        <div class="chart-box h300"><canvas id="teams"></canvas></div>
+        <div class="legend" id="teams-legend"></div>
+      </div>
+      <div class="card">
+        <h3>Inclusion at the paper level</h3>
+        <p class="hint">How many papers include at least one woman among their authors</p>
+        <div class="chart-box h300"><canvas id="papers"></canvas></div>
+        <ul class="statlist" id="paper-stats"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Affiliations -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="card">
+      <div class="section-head" style="margin-bottom:18px">
+        <h3 style="font-size:20px">Gender balance of the most represented institutions</h3>
+        <p class="hint" style="margin:0">Top 15 affiliations by number of authorship appearances. Bars show the split of women, men and undetermined names.</p>
+      </div>
+      <div class="chart-box h420"><canvas id="affs"></canvas></div>
+      <div class="legend" id="affs-legend"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Onomastic origin -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="card">
+      <div class="section-head" style="margin-bottom:18px">
+        <h3 style="font-size:20px">Cultural &amp; linguistic diversity of the community <span class="badge">heuristic</span></h3>
+        <p class="hint" style="margin:0">Most likely onomastic (name-based) origin of authors, an approximate signal of the international breadth of the community. This reflects the linguistic origin of names, <em>not</em> nationality or the country of the host institution.</p>
+      </div>
+      <div class="chart-box h420"><canvas id="origin"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- Methodology -->
+<section>
+  <div class="wrap">
+    <div class="method">
+      <p class="kicker">Notes on method</p>
+      <h2>How these figures were produced</h2>
+      <div class="cols">
+        <div>
+          <ul>
+            <li><b>Source.</b> The dashboard is built from the ECML&nbsp;PKDD&nbsp;2026 Research Track author list (<code>Papers_3.xls</code>), covering <span id="mm-papers">—</span> papers and <span id="mm-slots">—</span> authorship appearances (<span id="mm-authors">—</span> distinct individuals).</li>
+            <li><b>Author parsing.</b> Each record was split into individual authors; institutional affiliations in parentheses and the corresponding-author marker (<code>*</code>) were separated from names. First (given) names were extracted for gender inference.</li>
+            <li><b>Gender inference.</b> Gender is estimated from given names using an open, multi-national names dictionary spanning 100+ countries. A name is labelled <em>woman</em> or <em>man</em> only when the dominant probability is ≥&nbsp;60%; otherwise it is recorded as <em>undetermined</em>.</li>
+          </ul>
+        </div>
+        <div>
+          <ul>
+            <li><b>Interpretation of “undetermined”.</b> A large share of undetermined names arises from initials and from transliterated names (common in East-Asian romanisation) that are not gender-marked. Percentages of women are therefore reported <em>among names whose gender could be inferred</em>, to avoid diluting the signal.</li>
+            <li><b>Limitations.</b> Name-based inference is probabilistic, assigns binary categories, and cannot capture non-binary identities or self-identification. Figures are indicative of aggregate representation, not statements about any individual.</li>
+            <li><b>Reproducibility.</b> The full parsing and inference pipeline is provided in <code>scripts/analyze.py</code>; aggregated figures are stored in <code>data/di_data.json</code>. No personal data beyond the public author list is used.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    ECML PKDD 2026 — Diversity &amp; Inclusion Dashboard · Gender characterization of the Research Track authorship<br>
+    Figures are estimates from public author records. Prepared July 2026.
+  </div>
+</footer>
+
+<script>
+/* ---------------- embedded data ---------------- */
+const DATA = {
+ "stats": {
+  "n_papers": 1259,
+  "n_authorship_slots": 4841,
+  "n_unique_authors": 4102,
+  "avg_authors_per_paper": 3.85,
+  "gender_unique": {
+   "Female": 776,
+   "Male": 2420,
+   "Unknown": 906
+  },
+  "gender_instances": {
+   "Unknown": 1083,
+   "Male": 2839,
+   "Female": 911
+  },
+  "n_corresponding": 1261,
+  "gender_corresponding": {
+   "Unknown": 268,
+   "Male": 746,
+   "Female": 241
+  },
+  "gender_first_author": {
+   "Unknown": 263,
+   "Male": 746,
+   "Female": 244
+  },
+  "top_countries": [
+   [
+    "United States",
+    532
+   ],
+   [
+    "Malaysia",
+    310
+   ],
+   [
+    "Singapore",
+    286
+   ],
+   [
+    "Italy",
+    280
+   ],
+   [
+    "China",
+    247
+   ],
+   [
+    "France",
+    229
+   ],
+   [
+    "India",
+    229
+   ],
+   [
+    "Germany",
+    116
+   ],
+   [
+    "Saudi Arabia",
+    113
+   ],
+   [
+    "Hong Kong",
+    99
+   ],
+   [
+    "Japan",
+    89
+   ],
+   [
+    "Egypt",
+    83
+   ],
+   [
+    "Poland",
+    73
+   ],
+   [
+    "United Kingdom",
+    73
+   ],
+   [
+    "Colombia",
+    70
+   ]
+  ],
+  "top_affiliations": [
+   {
+    "name": "Shanghai Jiao Tong University",
+    "count": 47,
+    "female": 9,
+    "male": 28,
+    "unknown": 10
+   },
+   {
+    "name": "Beihang University",
+    "count": 40,
+    "female": 5,
+    "male": 16,
+    "unknown": 19
+   },
+   {
+    "name": "Zhejiang University",
+    "count": 38,
+    "female": 4,
+    "male": 20,
+    "unknown": 14
+   },
+   {
+    "name": "Tsinghua University",
+    "count": 34,
+    "female": 2,
+    "male": 22,
+    "unknown": 10
+   },
+   {
+    "name": "Paderborn University",
+    "count": 34,
+    "female": 3,
+    "male": 21,
+    "unknown": 10
+   },
+   {
+    "name": "East China Normal University",
+    "count": 32,
+    "female": 8,
+    "male": 12,
+    "unknown": 12
+   },
+   {
+    "name": "Sichuan University",
+    "count": 32,
+    "female": 17,
+    "male": 1,
+    "unknown": 14
+   },
+   {
+    "name": "Nanjing University",
+    "count": 31,
+    "female": 4,
+    "male": 15,
+    "unknown": 12
+   },
+   {
+    "name": "Shandong University",
+    "count": 31,
+    "female": 4,
+    "male": 15,
+    "unknown": 12
+   },
+   {
+    "name": "University of Technology Sydney",
+    "count": 31,
+    "female": 7,
+    "male": 17,
+    "unknown": 7
+   },
+   {
+    "name": "Peking University",
+    "count": 30,
+    "female": 6,
+    "male": 8,
+    "unknown": 16
+   },
+   {
+    "name": "Deakin University",
+    "count": 30,
+    "female": 3,
+    "male": 22,
+    "unknown": 5
+   },
+   {
+    "name": "Institute of Information Engineering, Chinese Academy of Sciences",
+    "count": 28,
+    "female": 3,
+    "male": 15,
+    "unknown": 10
+   },
+   {
+    "name": "University of Naples Federico II",
+    "count": 28,
+    "female": 4,
+    "male": 24,
+    "unknown": 0
+   },
+   {
+    "name": "University of Electronic Science and Technology of China",
+    "count": 27,
+    "female": 5,
+    "male": 10,
+    "unknown": 12
+   },
+   {
+    "name": "University of Science and Technology of China",
+    "count": 27,
+    "female": 5,
+    "male": 10,
+    "unknown": 12
+   },
+   {
+    "name": "Tongji University",
+    "count": 26,
+    "female": 6,
+    "male": 13,
+    "unknown": 7
+   },
+   {
+    "name": "Fudan University",
+    "count": 26,
+    "female": 9,
+    "male": 9,
+    "unknown": 8
+   },
+   {
+    "name": "Universidade Federal de Minas Gerais",
+    "count": 25,
+    "female": 4,
+    "male": 21,
+    "unknown": 0
+   },
+   {
+    "name": "Sun Yat-sen University",
+    "count": 24,
+    "female": 6,
+    "male": 11,
+    "unknown": 7
+   }
+  ],
+  "gender_by_teamsize": {
+   "2-3": {
+    "Unknown": 253,
+    "Male": 855,
+    "Female": 279
+   },
+   "1 (solo)": {
+    "Male": 69,
+    "Female": 17,
+    "Unknown": 12
+   },
+   "7+": {
+    "Unknown": 333,
+    "Male": 564,
+    "Female": 204
+   },
+   "4-6": {
+    "Female": 411,
+    "Unknown": 485,
+    "Male": 1351
+   }
+  },
+  "papers_with_female": 650,
+  "papers_all_male": 341
+ },
+ "generated_from": "ECML PKDD 2026 Research Track author list (Papers_3.xls)"
+};
+const S = DATA.stats;
+
+/* palette */
+const C = {female:'#b5556d', male:'#3f6f97', unknown:'#c3bdb2',
+           femaleSoft:'#efd9e0', maleSoft:'#d8e3ee', ink:'#1c2230', muted:'#8a91a0', line:'#e6e3dc'};
+const FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+Chart.defaults.font.family = FONT;
+Chart.defaults.font.size = 12.5;
+Chart.defaults.color = '#5a616f';
+
+const nf = n => n.toLocaleString('en-US');
+const pct = (a,b) => b? Math.round(a/b*1000)/10 : 0;
+
+/* ---- derived shares ---- */
+const gu = S.gender_unique;
+const genderedU = gu.Female + gu.Male;
+const femShareU = pct(gu.Female, genderedU);
+
+const roleData = [
+  {label:'All authors',        f:gu.Female,                      m:gu.Male},
+  {label:'First authors',      f:S.gender_first_author.Female,   m:S.gender_first_author.Male},
+  {label:'Corresponding\nauthors', f:S.gender_corresponding.Female, m:S.gender_corresponding.Male},
+];
+const roleShares = roleData.map(r => pct(r.f, r.f+r.m));
+
+/* ---------------- KPIs ---------------- */
+const kpis = [
+  {num:nf(S.n_papers), lab:'Papers in the Research Track author list'},
+  {num:nf(S.n_unique_authors), lab:'Distinct authors', sub:nf(S.n_authorship_slots)+' authorship appearances'},
+  {num:femShareU+'%', lab:'Women among authors with inferred gender', sub:nf(gu.Female)+' women'},
+  {num:pct(S.papers_with_female,S.n_papers)+'%', lab:'Papers with ≥1 woman author', sub:nf(S.papers_with_female)+' of '+nf(S.n_papers)+' papers'},
+  {num:S.avg_authors_per_paper, lab:'Average authors per paper'},
+];
+document.getElementById('kpis').innerHTML = kpis.map(k=>`
+  <div class="kpi">
+    <div class="num">${k.num}</div>
+    <div class="lab">${k.lab}</div>
+    ${k.sub?`<div class="sub">${k.sub}</div>`:''}
+  </div>`).join('');
+document.getElementById('m-papers').textContent = nf(S.n_papers);
+document.getElementById('m-authors').textContent = nf(S.n_unique_authors);
+document.getElementById('mm-papers').textContent = nf(S.n_papers);
+document.getElementById('mm-slots').textContent = nf(S.n_authorship_slots);
+document.getElementById('mm-authors').textContent = nf(S.n_unique_authors);
+
+/* legend helper */
+function legend(el, items){
+  document.getElementById(el).innerHTML = items.map(i=>
+    `<span><i class="dot" style="background:${i.c}"></i>${i.t}</span>`).join('');
+}
+
+/* ---------------- donut ---------------- */
+document.getElementById('donut-big').textContent = femShareU+'%';
+new Chart(document.getElementById('donut'),{
+  type:'doughnut',
+  data:{labels:['Women','Men','Undetermined'],
+    datasets:[{data:[gu.Female,gu.Male,gu.Unknown],
+      backgroundColor:[C.female,C.male,C.unknown],borderColor:'#fff',borderWidth:3,hoverOffset:6}]},
+  options:{cutout:'68%',plugins:{legend:{display:false},
+    tooltip:{callbacks:{label:c=>` ${c.label}: ${nf(c.raw)} (${pct(c.raw,gu.Female+gu.Male+gu.Unknown)}%)`}}}}
+});
+legend('donut-legend',[
+  {c:C.female,t:`Women · ${nf(gu.Female)}`},
+  {c:C.male,t:`Men · ${nf(gu.Male)}`},
+  {c:C.unknown,t:`Undetermined · ${nf(gu.Unknown)}`}]);
+
+/* ---------------- roles ---------------- */
+new Chart(document.getElementById('roles'),{
+  type:'bar',
+  data:{labels:roleData.map(r=>r.label.split('\n')),
+    datasets:[{label:'% women',data:roleShares,
+      backgroundColor:C.female,borderRadius:6,barPercentage:.6,
+      datalabels:false}]},
+  options:{
+    scales:{
+      y:{beginAtZero:true,max:Math.max(40,Math.ceil(Math.max(...roleShares)/10+1)*10),
+         ticks:{callback:v=>v+'%'},grid:{color:C.line}},
+      x:{grid:{display:false}}},
+    plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>` ${c.raw}% women`,
+        afterLabel:c=>` ${nf(roleData[c.dataIndex].f)} of ${nf(roleData[c.dataIndex].f+roleData[c.dataIndex].m)} gendered`}}}}
+});
+const spread = Math.max(...roleShares)-Math.min(...roleShares);
+document.getElementById('roles-callout').innerHTML =
+  `Women hold <b>${roleShares[1]}%</b> of first-author positions and <b>${roleShares[2]}%</b> of corresponding-author roles — essentially level with their <b>${roleShares[0]}%</b> overall share. Representation stays remarkably flat across roles (a ${spread.toFixed(1)}-point spread), so there is <b>no visible drop-off</b> at the more senior, more visible author positions.`;
+
+/* ---------------- team size ---------------- */
+const tsOrder=['1 (solo)','2-3','4-6','7+'];
+const ts = tsOrder.map(k=>S.gender_by_teamsize[k]||{Female:0,Male:0,Unknown:0});
+new Chart(document.getElementById('teams'),{
+  type:'bar',
+  data:{labels:tsOrder.map(k=>k+' authors'),
+    datasets:[
+      {label:'Women',data:ts.map(t=>t.Female||0),backgroundColor:C.female,stack:'g',borderRadius:{topLeft:0,topRight:0},barPercentage:.7},
+      {label:'Men',data:ts.map(t=>t.Male||0),backgroundColor:C.male,stack:'g',barPercentage:.7},
+      {label:'Undetermined',data:ts.map(t=>t.Unknown||0),backgroundColor:C.unknown,stack:'g',barPercentage:.7}]},
+  options:{
+    scales:{x:{stacked:true,grid:{display:false}},
+      y:{stacked:true,grid:{color:C.line},title:{display:true,text:'author appearances'}}},
+    plugins:{legend:{display:false},
+      tooltip:{callbacks:{footer:items=>{
+        const t=ts[items[0].dataIndex];const g=(t.Female||0)+(t.Male||0);
+        return 'Women (of gendered): '+pct(t.Female||0,g)+'%';}}}}}
+});
+legend('teams-legend',[{c:C.female,t:'Women'},{c:C.male,t:'Men'},{c:C.unknown,t:'Undetermined'}]);
+
+/* ---------------- papers coverage ---------------- */
+const withF=S.papers_with_female, allM=S.papers_all_male,
+      other=S.n_papers-withF-allM;
+new Chart(document.getElementById('papers'),{
+  type:'doughnut',
+  data:{labels:['At least one woman','All-men (of inferred)','Undetermined only'],
+    datasets:[{data:[withF,allM,other],
+      backgroundColor:[C.female,C.male,C.unknown],borderColor:'#fff',borderWidth:3,hoverOffset:6}]},
+  options:{cutout:'62%',plugins:{legend:{display:false},
+    tooltip:{callbacks:{label:c=>` ${c.label}: ${nf(c.raw)} (${pct(c.raw,S.n_papers)}%)`}}}}
+});
+document.getElementById('paper-stats').innerHTML = `
+  <li><span class="k">Papers with ≥1 woman</span><span class="v">${nf(withF)}<small>${pct(withF,S.n_papers)}%</small></span></li>
+  <li><span class="k">All-men author teams<br><small style="color:var(--muted)">among fully-inferred teams</small></span><span class="v">${nf(allM)}<small>${pct(allM,S.n_papers)}%</small></span></li>
+  <li><span class="k">Undetermined-only teams</span><span class="v">${nf(other)}<small>${pct(other,S.n_papers)}%</small></span></li>`;
+
+/* ---------------- affiliations ---------------- */
+const affs = S.top_affiliations.slice(0,15);
+new Chart(document.getElementById('affs'),{
+  type:'bar',
+  data:{labels:affs.map(a=>a.name.length>42?a.name.slice(0,40)+'…':a.name),
+    datasets:[
+      {label:'Women',data:affs.map(a=>a.female),backgroundColor:C.female,stack:'a',barPercentage:.82,categoryPercentage:.86},
+      {label:'Men',data:affs.map(a=>a.male),backgroundColor:C.male,stack:'a'},
+      {label:'Undetermined',data:affs.map(a=>a.unknown),backgroundColor:C.unknown,stack:'a'}]},
+  options:{indexAxis:'y',
+    scales:{x:{stacked:true,grid:{color:C.line},title:{display:true,text:'authorship appearances'}},
+      y:{stacked:true,grid:{display:false},ticks:{font:{size:12}}}},
+    plugins:{legend:{display:false},
+      tooltip:{callbacks:{footer:items=>{
+        const a=affs[items[0].dataIndex];const g=a.female+a.male;
+        return 'Women (of gendered): '+pct(a.female,g)+'%';}}}}}
+});
+legend('affs-legend',[{c:C.female,t:'Women'},{c:C.male,t:'Men'},{c:C.unknown,t:'Undetermined'}]);
+
+/* ---------------- onomastic origin ---------------- */
+const origin = S.top_countries.slice(0,12);
+new Chart(document.getElementById('origin'),{
+  type:'bar',
+  data:{labels:origin.map(o=>o[0]),
+    datasets:[{label:'authors',data:origin.map(o=>o[1]),
+      backgroundColor:origin.map((_,i)=>`hsl(${210-i*9} 32% ${42+i*2.4}%)`),
+      borderRadius:5,barPercentage:.72}]},
+  options:{indexAxis:'y',
+    scales:{x:{grid:{color:C.line},title:{display:true,text:'authors by most-likely name origin'}},
+      y:{grid:{display:false}}},
+    plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>` ${nf(c.raw)} authors`}}}}
+});
+</script>
+</body>
+</html>
